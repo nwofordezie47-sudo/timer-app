@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timer with Sound</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0e0e2c;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    h1 {
+      color: #ffb300;
+    }
+    .container {
+      padding: 20px;
+      border: 2px solid #ffb300;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 0 20px #ffb300;
+      width: 300px;
+    }
+    button {
+      margin: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #ffb300;
+      color: #0e0e2c;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #e09a00;
+    }
+    input {
+      width: 60px;
+      padding: 5px;
+      text-align: center;
+      border-radius: 5px;
+      border: none;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Timer</h1>
+    <div>
+      <input type="number" id="minutes" placeholder="Min" min="0">
+      <input type="number" id="seconds" placeholder="Sec" min="0">
+    </div>
+    <h2 id="display">00:00</h2>
+    <button onclick="startTimer()">Start</button>
+    <button onclick="stopTimer()">Stop</button>
+    <button onclick="resetTimer()">Reset</button>
+    <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"></audio>
+  </div>
+
+  <script>
+    let totalSeconds = 0;
+    let timerInterval = null;
+    let timerRunning = false;
+
+    function startTimer() {
+      if (!timerRunning) {
+        const mins = parseInt(document.getElementById("minutes").value) ;
+        const secs = parseInt(document.getElementById("seconds").value) ;
+        totalSeconds = mins * 60 + secs;
+
+        if (totalSeconds <= 0) return alert("Enter a valid time!");
+
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (totalSeconds > 0) {
+            totalSeconds--;
+            const m = Math.floor(totalSeconds / 60);
+            const s = totalSeconds % 60;
+            document.getElementById("display").textContent = `${pad(m)}:${pad(s)}`;
+          } else {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            notifyUser();
+          }
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      totalSeconds = 0;
+      document.getElementById("display").textContent = "00:00";
+      document.getElementById("minutes").value = "";
+      document.getElementById("seconds").value = "";
+    }
+
+    function pad(num) {
+      return num < 10 ? "0" + num : num;
+    }
+
+    function notifyUser() {
+      const alarm = document.getElementById("alarmSound");
+      alarm.play();
+      alert("Time’s up!");
+    }
+  </script>
+
+</body>
+</html>
